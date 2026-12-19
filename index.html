@@ -2,178 +2,98 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Электронный дневник</title>
+<title>Погода в Узбекистане</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Unbounded:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Unbounded:wght@700">
 <style>
-:root{--bg:#f3f0ff;--dot:#d8d0fa;--card:#fff;--ink:#1d1646;--mute:#6d6896;--line:#e2ddf8;--acc:#6a4cff;--hero:#5b3df5;--sun:#ffc933;--coral:#ff6b57;--g5:#0fa77f;--g4:#2f7be0;--g3:#e58a00;--g2:#e5484d;--on:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#130f2b;--dot:#241d4a;--card:#1e1840;--ink:#f1eeff;--mute:#a49fcc;--line:#352d68;--acc:#9a86ff;--g5:#33d1a5;--g4:#6aa2f0;--g3:#ffb23c;--g2:#ff7a80}}
-:root[data-theme="dark"]{--bg:#130f2b;--dot:#241d4a;--card:#1e1840;--ink:#f1eeff;--mute:#a49fcc;--line:#352d68;--acc:#9a86ff;--g5:#33d1a5;--g4:#6aa2f0;--g3:#ffb23c;--g2:#ff7a80}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#eef4ff;--dot:#d3def7;--card:#fff;--ink:#16213f;--mute:#667398;--line:#dfe6f7;--acc:#2f5bff;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1426;--dot:#1b2542;--card:#172039;--ink:#eef2ff;--mute:#9aa6cc;--line:#2a3558;--acc:#86a0ff}}
 *{box-sizing:border-box}
 body{margin:0;font:400 15px/1.45 "Golos Text",system-ui,sans-serif;color:var(--ink);background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.5px,transparent 1.7px);background-size:20px 20px}
 main{max-width:700px;margin:0 auto;padding:16px 14px 48px}
-h1{font:700 21px/1.2 "Unbounded","Golos Text",sans-serif;margin:0}
-h2{font:700 14px/1.2 "Unbounded","Golos Text",sans-serif;margin:0 0 12px}
-h2.sec{margin:20px 2px 10px}
-.sub{color:var(--mute);font-size:13px}.empty{color:var(--mute);font-size:13px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
-.tabs{display:inline-flex;gap:2px;padding:3px;border:2px solid var(--ink);border-radius:99px;background:var(--card);box-shadow:3px 3px 0 var(--ink)}
-.tabs button{border:0;background:none;color:var(--ink);font:600 13px "Golos Text",sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.hero{position:relative;overflow:hidden;display:flex;gap:18px;align-items:center;background:var(--hero);color:#fff;border:2.5px solid var(--ink);border-radius:28px;padding:20px;margin-bottom:16px;box-shadow:6px 6px 0 var(--ink)}
-.hero::before{content:"";position:absolute;right:-34px;top:-40px;width:130px;height:130px;border-radius:50%;background:var(--sun)}
-.hero::after{content:"";position:absolute;right:46px;bottom:-30px;width:70px;height:70px;border-radius:50%;background:var(--coral);border:2.5px solid var(--ink)}
+h1{font:700 20px/1.2 "Unbounded","Golos Text",sans-serif;margin:0}
+h2{font:700 14px/1.2 "Unbounded","Golos Text",sans-serif;margin:22px 2px 12px}
+.sub{color:var(--mute);font-size:13px;margin-top:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:9px 15px;border:2px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink);font:600 14px "Golos Text",sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:3px 3px 0 var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{--hb:#7b87a8;--hf:#fff;position:relative;overflow:hidden;background:var(--hb);color:var(--hf);border:2.5px solid var(--ink);border-radius:28px;padding:22px;box-shadow:6px 6px 0 var(--ink);margin-top:6px}
+.hero[data-k=sun]{--hb:#ffb629;--hf:#1a1330}.hero[data-k=snow]{--hb:#9bdcff;--hf:#10223a}
+.hero[data-k=rain]{--hb:#4a6cf7}.hero[data-k=storm]{--hb:#5a3fb0}.hero[data-k=cloud]{--hb:#76829f}
+.hero::after{content:"";position:absolute;right:-40px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.22)}
 .hero>*{position:relative;z-index:1}
-.ring{position:relative;width:118px;height:118px;flex:none}
-.ring svg{transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 27px "Unbounded","Golos Text",sans-serif;color:#fff}
-.hero p{margin:0}.hero .k{font-size:12px;opacity:.75}.hero .v{font-size:15px;font-weight:600;margin-bottom:9px;max-width:190px}
-.panel{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:16px;margin-bottom:16px;box-shadow:4px 4px 0 var(--ink)}
-.qs{display:flex;gap:8px;margin:0 0 16px;overflow-x:auto;padding:2px 2px 6px}
-.qs button{flex:1;white-space:nowrap;padding:10px 12px;border:2px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink);font:600 14px "Golos Text",sans-serif;cursor:pointer}
-.qs button[aria-pressed=true]{background:var(--sun);color:#1d1646;box-shadow:3px 3px 0 var(--ink)}
-.bar{display:grid;grid-template-columns:112px 1fr 38px;gap:10px;align-items:center;margin:10px 0;font-size:13px;font-weight:600}
-.bar i{display:block;height:18px;border-radius:99px;background:var(--bg);border:2px solid var(--ink);overflow:hidden}
-.bar i u{display:block;height:100%;border-radius:99px;background:currentColor;border-right:2px solid var(--ink)}
-.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar b{text-align:right;font-weight:800}
-.v5{color:var(--g5)}.v4{color:var(--g4)}.v3{color:var(--g3)}.v2{color:var(--g2)}
-svg.tr{width:100%;height:auto;display:block}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.cards{display:grid;gap:14px;margin-bottom:16px}
-.subj{background:var(--card);border:2px solid var(--ink);border-top:10px solid var(--c);border-radius:20px;padding:14px;box-shadow:4px 4px 0 var(--ink)}
-.who{display:flex;gap:11px;align-items:center;min-width:0}.who strong{font-size:16px}
-.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#1d1646;border:2px solid var(--ink);font:700 15px "Unbounded","Golos Text",sans-serif}
-.stamp{flex:none;min-width:48px;height:48px;display:grid;place-items:center;border:2.5px solid currentColor;border-radius:14px;font:700 24px "Unbounded","Golos Text",sans-serif;transform:rotate(4deg);background:color-mix(in srgb,currentColor 12%,var(--card))}
-.chips{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 0;min-height:40px;align-items:center}
-.g{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font:700 18px "Unbounded","Golos Text",sans-serif;border:2.5px solid currentColor;transform:rotate(-3deg);background:color-mix(in srgb,currentColor 14%,var(--card))}
-.g:nth-child(even){transform:rotate(2.5deg)}
-.g small{position:absolute;right:-8px;top:-10px;font:700 10px "Golos Text",sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:1px 5px}
-button.g{cursor:pointer}button.g::after{content:"×";position:absolute;left:-7px;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--g2);color:#fff;font:700 13px/18px "Golos Text",sans-serif}
-details.add{padding:0}details.add summary{cursor:pointer;font:700 15px "Unbounded","Golos Text",sans-serif;list-style:none;padding:16px;display:flex;align-items:center;gap:12px}
-details.add summary::before{content:"+";display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sun);color:#1d1646;border:2px solid var(--ink);font:700 22px/1 "Golos Text",sans-serif;transition:transform .2s}
-details.add[open] summary::before{transform:rotate(45deg)}
-details.add .f{padding:0 16px 16px;margin:0}
-.f{display:grid;gap:12px}.f label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--mute)}
-.f .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pick{display:flex;gap:10px}
-.pick button{flex:1;height:54px;border:2.5px solid currentColor;background:color-mix(in srgb,currentColor 10%,var(--card));border-radius:16px;font:700 22px "Unbounded","Golos Text",sans-serif;cursor:pointer;color:inherit}
-.pick button[aria-pressed=true]{background:currentColor;box-shadow:3px 3px 0 var(--ink);transform:translateY(-2px)}.pick button[aria-pressed=true] span{color:#fff}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:380px}
-th,td{padding:10px 6px;text-align:center;border-bottom:2px solid var(--line);font-size:14px}
-th{color:var(--mute);font-weight:600;font-size:12px}td:first-child,th:first-child{text-align:left;font-weight:600}
-tfoot td{font-weight:800;border-bottom:0}.fin{font:700 16px "Unbounded","Golos Text",sans-serif}.auto{opacity:.45}
-input,select{font:400 15px "Golos Text",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px;max-width:100%;width:100%}
-.btn{border:2px solid var(--ink);background:var(--acc);color:#fff;font:700 14px "Golos Text",sans-serif;border-radius:14px;padding:12px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
-.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
-.btn.danger{background:var(--card);color:var(--g2);border-color:var(--g2);box-shadow:none}
-.a-subj{padding:14px 0;border-top:2px dashed var(--line)}.a-subj:first-of-type{border-top:0}
-.a-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
-.a-grid label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}.a-grid select{padding:8px 2px;border-radius:10px}
-.note{font-size:12px;color:var(--mute);margin:12px 0 0}.flex{display:flex;gap:8px;flex-wrap:wrap}.flex input{flex:1;min-width:120px;width:auto}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font-weight:600;font-size:14px;border:2px solid var(--sun)}
-@media(max-width:420px){.bar{grid-template-columns:86px 1fr 36px}.ring{width:96px;height:96px}.ring b{font-size:22px}.hero{padding:16px;gap:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hero .city{font-weight:600;opacity:.85}
+.hero .t{font:700 64px/1.05 "Unbounded","Golos Text",sans-serif;margin:6px 0}
+.hero .d{font-size:18px;font-weight:600}
+.ico{position:absolute!important;right:20px;top:20px;font-size:64px;line-height:1}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.facts div{background:rgba(255,255,255,.2);border-radius:14px;padding:9px 6px;text-align:center;font-size:12px}
+.facts b{display:block;font-size:15px}
+.days{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:6px 14px;box-shadow:4px 4px 0 var(--ink)}
+.day{display:grid;grid-template-columns:78px 30px 1fr 74px;gap:8px;align-items:center;padding:11px 0;border-top:2px solid var(--line)}
+.day:first-child{border-top:0}
+.day .n{font-weight:600;font-size:14px}.day .n small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.rng{position:relative;height:10px;border-radius:99px;background:var(--line)}
+.rng i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#4cc3ff,#ffb629 60%,#ff6b57)}
+.day .tt{text-align:right;font-weight:800;font-size:14px;white-space:nowrap}.day .tt span{color:var(--mute);font-weight:600}
+.rain{color:var(--acc);font-size:11px;display:block;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid button{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 12px;border:2px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink);font:600 14px "Golos Text",sans-serif;cursor:pointer}
+.grid button span:first-child{font-size:26px}.grid small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.msg{padding:20px;text-align:center;border:2px dashed var(--mute);border-radius:18px;color:var(--mute)}
+.btn{margin-top:10px;border:2px solid var(--ink);background:var(--acc);color:#fff;font:700 14px "Golos Text",sans-serif;border-radius:12px;padding:10px 16px;cursor:pointer}
+.foot{margin-top:22px;font-size:12px;color:var(--mute);text-align:center}
+@media(max-width:420px){.day{grid-template-columns:70px 28px 1fr 66px}.hero .t{font-size:54px}.ico{font-size:54px}}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><div><h1 id="title"></h1><div class="sub" id="sub"></div></div>
-<div class="tabs" role="group" aria-label="Режим"><button id="tS" aria-pressed="true">Ученик</button><button id="tA" aria-pressed="false">Админ</button></div></div>
-<div id="app"></div>
+<h1>Погода в Узбекистане</h1>
+<div class="sub" id="date"></div>
+<div class="chips" id="chips" role="group" aria-label="Город"></div>
+<div id="out"><div class="msg">Загружаю прогноз…</div></div>
+<h2>Сейчас в городах</h2>
+<div class="grid" id="all"></div>
+<p class="foot">Данные: Open-Meteo.com. Прогноз обновляется при каждом открытии.</p>
 </main>
 <script>
 (function(){
 try{var tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}
-var PAL=["#8f7bff","#3ddbb0","#ff9a52","#4cc3ff","#ff7aa8","#ffc933"],KEY="diary-v2",TYPES=[["Контрольная",3],["Самостоятельная",2],["Ответ на уроке",1],["Домашняя работа",1]];
-function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function G(v,t){return{v:v,t:t,d:"2026-09-15"}}
-function def(){function s(id,n,g){return{id:id,name:n,g:g,qo:{},yo:null}}
-return{student:"Алиса Иванова",cls:"8 «А»",q:1,subjects:[
-s(1,"Алгебра",{1:[G(5,0),G(4,2),G(5,1)],2:[G(4,0),G(4,1)],3:[],4:[]}),
-s(2,"Русский язык",{1:[G(4,0),G(4,3),G(3,2)],2:[G(5,1),G(4,2)],3:[],4:[]}),
-s(3,"Физика",{1:[G(3,0),G(4,1),G(4,2)],2:[G(4,2),G(5,0)],3:[],4:[]}),
-s(4,"История",{1:[G(5,2),G(5,1)],2:[G(5,0)],3:[],4:[]}),
-s(5,"Английский язык",{1:[G(4,2),G(5,3),G(5,1)],2:[G(5,0),G(5,1)],3:[],4:[]})]}}
-var st=def(),mode="s",pickV=5,toast="";
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.subjects)st=p}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var C=[["Ташкент",41.2995,69.2401],["Самарканд",39.6542,66.9597],["Бухара",39.7747,64.4286],["Хива",41.3783,60.3639],["Фергана",40.3842,71.7843],["Андижан",40.7821,72.3442],["Наманган",41.0011,71.6725],["Нукус",42.4531,59.6103],["Ургенч",41.5506,60.6317],["Навои",40.0844,65.3792],["Карши",38.8606,65.7891],["Джизак",40.1158,67.8422],["Гулистан",40.4897,68.7842],["Термез",37.2242,67.2783]];
+var idx=0;try{var sv=localStorage.getItem("wcity");if(sv!==null&&C[+sv])idx=+sv}catch(e){}
+var out=document.getElementById("out");
+function wx(c){if(c===0)return["☀️","Ясно","sun"];if(c<=2)return["⛅","Малооблачно","sun"];if(c===3)return["☁️","Пасмурно","cloud"];if(c<=48)return["🌫️","Туман","cloud"];if(c<=57)return["🌦️","Морось","rain"];if(c<=67)return["🌧️","Дождь","rain"];if(c<=77)return["❄️","Снег","snow"];if(c<=82)return["🌧️","Ливень","rain"];if(c<=86)return["❄️","Снегопад","snow"];return["⛈️","Гроза","storm"]}
+function deg(x){return Math.round(x)+"°"}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function avg(a){if(!a||!a.length)return null;var t=0,w=0;a.forEach(function(x){var k=TYPES[x.t][1];t+=x.v*k;w+=k});return t/w}
-function mean(a){if(!a.length)return null;var t=0;a.forEach(function(x){t+=x});return t/a.length}
-function rnd(x){return x===null?null:Math.floor(x+0.5)}
-function qg(s,q){var o=s.qo[q];if(o)return{v:+o,auto:false};var r=rnd(avg(s.g[q]));return r?{v:r,auto:true}:null}
-function yg(s){if(s.yo)return{v:+s.yo,auto:false};var a=[];[1,2,3,4].forEach(function(q){var g=qg(s,q);if(g)a.push(g.v)});var r=rnd(mean(a));return r?{v:r,auto:true}:null}
-function cell(g){return g?'<span class="fin v'+g.v+(g.auto?' auto':'')+'">'+g.v+'</span>':'<span class="empty">—</span>'}
-function fmt(x){return x===null?"—":x.toFixed(2).replace(".",",")}
-function col(x){return "v"+Math.min(5,Math.max(2,rnd(x)||2))}
-function ds(d){var p=d.split("-");return p[2]+"."+p[1]}
-function chips(a,del,sid){return a&&a.length?a.map(function(x,i){var tt=TYPES[x.t][0]+", "+ds(x.d),w=TYPES[x.t][1];
-return (del?'<button class="g v'+x.v+'" data-dg="'+sid+':'+i+'" title="Удалить: '+tt+'" aria-label="Удалить оценку '+x.v+', '+tt+'">':'<div class="g v'+x.v+'" title="'+tt+'">')+x.v+(w>1?'<small>×'+w+'</small>':'')+(del?'</button>':'</div>')}).join(""):'<span class="empty">Оценок пока нет</span>'}
-function ring(a){var C=2*Math.PI*46,f=a===null?0:a/5*C;return'<div class="ring"><svg width="100%" height="100%" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="55" cy="55" r="46" fill="none" stroke="#ffc933" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+f.toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+fmt(a)+'</b></div>'}
-function qAvg(q){var a=[];st.subjects.forEach(function(s){var x=avg(s.g[q]);if(x!==null)a.push(x)});return mean(a)}
-function trend(){var pts=[],h='<svg class="tr" viewBox="0 0 320 130" role="img" aria-label="Средний балл по четвертям">';
-[3,4,5].forEach(function(n){var y=110-(n-2)/3*90;h+='<line x1="34" x2="310" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-dasharray="3 4"/><text x="8" y="'+(y+4)+'" font-size="11" fill="var(--mute)">'+n+'</text>'});
-for(var q=1;q<=4;q++){var v=qAvg(q),x=60+(q-1)*80;h+='<text x="'+x+'" y="126" font-size="11" text-anchor="middle" fill="var(--mute)">'+q+' чет.</text>';if(v!==null)pts.push([x,110-(Math.max(2,v)-2)/3*90,v])}
-if(pts.length>1)h+='<polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" points="'+pts.map(function(p){return p[0]+","+p[1]}).join(" ")+'"/>';
-pts.forEach(function(p){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="var(--card)" stroke="var(--acc)" stroke-width="3"/><text x="'+p[0]+'" y="'+(p[1]-10)+'" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">'+fmt(p[2])+'</text>'});
-return h+'</svg>'}
-function render(){
- document.getElementById("title").textContent=st.student;
- document.getElementById("sub").textContent=st.cls+", учебный год";
- document.getElementById("tS").setAttribute("aria-pressed",mode==="s");document.getElementById("tA").setAttribute("aria-pressed",mode==="a");
- document.getElementById("app").innerHTML=(mode==="s"?student():admin())+(toast?'<div class="toast" role="status">'+toast+'</div>':'');
- if(toast){toast="";setTimeout(function(){var t=document.querySelector(".toast");if(t)t.remove()},1800)}}
-function student(){var q=st.q,per=[];
- st.subjects.forEach(function(s){var x=avg(s.g[q]);if(x!==null)per.push({n:s.name,x:x})});
- per.sort(function(a,b){return b.x-a.x});var all=mean(per.map(function(p){return p.x})),cnt=0;
- st.subjects.forEach(function(s){cnt+=(s.g[q]||[]).length});
- var h='<div class="qs" role="group" aria-label="Четверть">';for(var i=1;i<=4;i++)h+='<button data-q="'+i+'" aria-pressed="'+(q===i)+'">'+i+' четверть</button>';
- h+='</div><div class="hero">'+ring(all)+'<div><p class="k">Средний балл</p><p class="v">'+q+' четверть, '+cnt+' оценок</p><p class="k">Лучший предмет</p><p class="v">'+(per.length?esc(per[0].n)+' · '+fmt(per[0].x):'—')+'</p><p class="k">Подтянуть</p><p class="v">'+(per.length>1?esc(per[per.length-1].n)+' · '+fmt(per[per.length-1].x):'—')+'</p></div></div>';
- h+='<details class="panel add"><summary>Добавить оценку</summary><div class="f"><label>Предмет<select id="fs">'+st.subjects.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")+'</select></label>'+
- '<div class="pick" role="group" aria-label="Оценка">'+[5,4,3,2].map(function(n){return'<button class="v'+n+'" data-pv="'+n+'" aria-pressed="'+(pickV===n)+'"><span>'+n+'</span></button>'}).join("")+'</div>'+
- '<div class="two"><label>Вид работы<select id="ft">'+TYPES.map(function(t,i){return'<option value="'+i+'">'+t[0]+' (вес ×'+t[1]+')</option>'}).join("")+'</select></label><label>Дата<input type="date" id="fd" value="'+today()+'"></label></div>'+
- '<button class="btn" id="addG">Сохранить оценку</button></div></details>';
- h+='<div class="panel"><h2>Средний балл по предметам</h2>'+(per.length?per.map(function(p){return'<div class="bar '+col(p.x)+'"><span style="color:var(--ink)">'+esc(p.n)+'</span><i><u style="width:'+(p.x/5*100).toFixed(0)+'%"></u></i><b>'+fmt(p.x)+'</b></div>'}).join(""):'<p class="empty">В этой четверти пока нет оценок.</p>')+'</div>';
- h+='<div class="panel"><h2>Динамика по четвертям</h2>'+trend()+'</div><h2 class="sec">Предметы</h2><div class="cards">';
- st.subjects.forEach(function(s,ix){var a=s.g[q]||[],g=qg(s,q);
-  h+='<div class="subj" style="--c:'+PAL[ix%6]+'"><div class="row"><div class="who"><span class="av">'+esc(s.name.charAt(0))+'</span><div><strong>'+esc(s.name)+'</strong><div class="sub">Средний балл '+fmt(avg(a))+'</div></div></div>'+(g?'<span class="stamp v'+g.v+'" title="Итог за четверть">'+g.v+'</span>':'<span class="empty">нет итога</span>')+'</div><div class="chips">'+chips(a)+'</div></div>'});
- h+='<p class="note">Цифра в углу означает вес работы: контрольная считается за три ответа.</p></div>';
- h+='<div class="panel"><h2>Итоги</h2><div class="scroll"><table><thead><tr><th>Предмет</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Год</th></tr></thead><tbody>';
- var tot={1:[],2:[],3:[],4:[],y:[]};
- st.subjects.forEach(function(s){h+='<tr><td>'+esc(s.name)+'</td>';[1,2,3,4].forEach(function(k){var g=qg(s,k);if(g)tot[k].push(g.v);h+='<td>'+cell(g)+'</td>'});var y=yg(s);if(y)tot.y.push(y.v);h+='<td>'+cell(y)+'</td></tr>'});
- h+='</tbody><tfoot><tr><td>Средний балл</td>'+[1,2,3,4,"y"].map(function(k){return'<td>'+fmt(mean(tot[k]))+'</td>'}).join("")+'</tr></tfoot></table></div><p class="note">Бледные цифры посчитаны автоматически, яркие выставлены вручную.</p></div>';
- return h}
-function opts(sel){var h='<option value="">авто</option>';[5,4,3,2].forEach(function(n){h+='<option value="'+n+'"'+(String(sel)===String(n)?' selected':'')+'>'+n+'</option>'});return h}
-function admin(){var q=st.q;
- var h='<div class="qs" role="group" aria-label="Четверть для списка оценок">'+[1,2,3,4].map(function(i){return'<button data-q="'+i+'" aria-pressed="'+(q===i)+'">'+i+' четверть</button>'}).join("")+'</div>';
- h+='<div class="panel"><h2>Ученик</h2><div class="flex"><input id="nm" value="'+esc(st.student)+'" aria-label="Имя ученика"><input id="cl" value="'+esc(st.cls)+'" aria-label="Класс" style="max-width:110px"><button class="btn" id="saveInfo">Сохранить</button></div></div>';
- h+='<div class="panel"><h2>Оценки и итоги</h2><p class="note" style="margin:-4px 0 0">Нажмите на оценку, чтобы удалить её. «Авто» считает взвешенный средний балл.</p>';
- st.subjects.forEach(function(s){h+='<div class="a-subj"><div class="row"><strong>'+esc(s.name)+'</strong><button class="btn danger" data-rm="'+s.id+'" style="padding:5px 10px;font-size:12px">Удалить предмет</button></div><div class="chips">'+chips(s.g[q],true,s.id)+'</div><div class="a-grid">';
-  [1,2,3,4].forEach(function(k){h+='<label>'+k+' чет.<select data-qo="'+s.id+':'+k+'">'+opts(s.qo[k])+'</select></label>'});
-  h+='<label>Год<select data-yo="'+s.id+'">'+opts(s.yo)+'</select></label></div></div>'});
- h+='</div><div class="panel"><h2>Новый предмет</h2><div class="flex"><input id="ns" placeholder="Например, Химия" aria-label="Название предмета"><button class="btn" id="addS">Добавить предмет</button></div></div>'+
- '<div class="panel"><h2>Данные</h2><button class="btn danger" id="reset">Сбросить к примеру</button><p class="note">Это прототип: данные хранятся только в этом браузере. В боте роли нужно проверять на сервере через подпись Telegram.</p></div>';
- return h}
-function find(id){for(var i=0;i<st.subjects.length;i++)if(st.subjects[i].id==id)return st.subjects[i]}
-document.getElementById("tS").onclick=function(){mode="s";render()};document.getElementById("tA").onclick=function(){mode="a";render()};
-var app=document.getElementById("app");
-app.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
- if(t.dataset.q){st.q=+t.dataset.q;save();render()}
- else if(t.dataset.pv){pickV=+t.dataset.pv;[].forEach.call(document.querySelectorAll("[data-pv]"),function(b){b.setAttribute("aria-pressed",b===t)})}
- else if(t.id==="addG"){var s=find(document.getElementById("fs").value);if(!s)return;(s.g[st.q]=s.g[st.q]||[]).push({v:pickV,t:+document.getElementById("ft").value,d:document.getElementById("fd").value||today()});save();toast="Оценка "+pickV+" сохранена: "+s.name;render()}
- else if(t.dataset.dg){var p=t.dataset.dg.split(":");find(p[0]).g[st.q].splice(+p[1],1);save();render()}
- else if(t.dataset.rm){var s3=find(t.dataset.rm);if(t.dataset.sure){st.subjects=st.subjects.filter(function(x){return x!==s3});save();render()}else{t.dataset.sure="1";t.textContent="Точно удалить?"}}
- else if(t.id==="saveInfo"){st.student=document.getElementById("nm").value.trim()||st.student;st.cls=document.getElementById("cl").value.trim()||st.cls;save();render()}
- else if(t.id==="addS"){var i=document.getElementById("ns"),n=i.value.trim();if(!n){i.focus();return}st.subjects.push({id:Date.now(),name:n,g:{1:[],2:[],3:[],4:[]},qo:{},yo:null});save();render()}
- else if(t.id==="reset"){if(t.dataset.sure){st=def();save();render()}else{t.dataset.sure="1";t.textContent="Нажмите ещё раз"}}});
-app.addEventListener("change",function(e){var t=e.target;
- if(t.dataset.qo){var p=t.dataset.qo.split(":");find(p[0]).qo[p[1]]=t.value||null;save();render()}
- else if(t.dataset.yo){find(t.dataset.yo).yo=t.value||null;save();render()}});
-render();
+document.getElementById("date").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+function chips(){document.getElementById("chips").innerHTML=C.map(function(c,i){return'<button data-i="'+i+'" aria-pressed="'+(i===idx)+'">'+c[0]+'</button>'}).join("")}
+function load(){
+ var c=C[idx];chips();out.innerHTML='<div class="msg">Загружаю прогноз…</div>';
+ var u="https://api.open-meteo.com/v1/forecast?latitude="+c[1]+"&longitude="+c[2]+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7&wind_speed_unit=ms";
+ fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){show(c,d)}).catch(function(){out.innerHTML='<div class="msg">Не удалось загрузить прогноз. Проверьте интернет.<br><button class="btn" id="retry">Повторить</button></div>'});
+}
+function show(c,d){
+ var cu=d.current,w=wx(cu.weather_code),D=d.daily,mn=Math.min.apply(null,D.temperature_2m_min),mx=Math.max.apply(null,D.temperature_2m_max),sp=(mx-mn)||1;
+ var h='<section class="hero" data-k="'+w[2]+'"><div class="city">'+esc(c[0])+'</div><span class="ico" aria-hidden="true">'+w[0]+'</span><div class="t">'+deg(cu.temperature_2m)+'</div><div class="d">'+w[1]+'</div>'+
+ '<div class="facts"><div><b>'+deg(cu.apparent_temperature)+'</b>ощущается</div><div><b>'+Math.round(cu.wind_speed_10m)+' м/с</b>ветер</div><div><b>'+Math.round(cu.relative_humidity_2m)+'%</b>влажность</div><div><b>'+(D.precipitation_probability_max[0]||0)+'%</b>осадки</div></div></section>';
+ h+='<h2>Прогноз на 7 дней</h2><div class="days">';
+ D.time.forEach(function(t,i){var dt=new Date(t+"T12:00:00"),x=wx(D.weather_code[i]),lo=D.temperature_2m_min[i],hi=D.temperature_2m_max[i],p=D.precipitation_probability_max[i]||0;
+  h+='<div class="day"><div class="n">'+(i===0?"Сегодня":dt.toLocaleDateString("ru-RU",{weekday:"short"}))+'<small>'+dt.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+'</small></div><div title="'+x[1]+'" style="font-size:24px">'+x[0]+'</div>'+
+  '<div class="rng" aria-hidden="true"><i style="left:'+((lo-mn)/sp*100).toFixed(0)+'%;right:'+(100-(hi-mn)/sp*100).toFixed(0)+'%"></i></div><div class="tt">'+deg(hi)+' <span>'+deg(lo)+'</span>'+(p>=30?'<span class="rain">дождь '+p+'%</span>':'')+'</div></div>'});
+ out.innerHTML=h+'</div>';
+}
+function loadAll(){
+ var u="https://api.open-meteo.com/v1/forecast?latitude="+C.map(function(c){return c[1]}).join(",")+"&longitude="+C.map(function(c){return c[2]}).join(",")+"&current=temperature_2m,weather_code&timezone=auto";
+ fetch(u).then(function(r){return r.json()}).then(function(a){if(!Array.isArray(a))return;document.getElementById("all").innerHTML=a.map(function(d,i){var w=wx(d.current.weather_code);return'<button data-i="'+i+'"><span>'+w[0]+'</span><span>'+C[i][0]+'<small>'+deg(d.current.temperature_2m)+', '+w[1]+'</small></span></button>'}).join("")}).catch(function(){document.getElementById("all").innerHTML=""});
+}
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.id==="retry"){load();return}
+ if(b.dataset.i!==undefined){idx=+b.dataset.i;try{localStorage.setItem("wcity",idx)}catch(x){}load();window.scrollTo({top:0,behavior:"smooth"})}});
+load();loadAll();
 })();
 </script>
 </body>
