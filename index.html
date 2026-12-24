@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0 auto;max-width:480px;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:#1b1210;color:#fff;font:600 13px system-ui,sans-serif;text-align:center}
+#table{flex:1;position:relative;min-height:0}
+#felt{position:absolute;inset:11% 9% 6%;border-radius:45%;background:radial-gradient(#23875f,#0e4532);border:12px solid #8a5530;box-shadow:0 14px 30px #000a,inset 0 0 30px #0008}
+.seat{position:absolute;transform:translate(-50%,-50%);width:88px}
+.seat i{display:grid;place-items:center;margin:auto;width:44px;height:44px;border-radius:50%;background:#5a3825;border:3px solid #c58a58;font-style:normal;font-size:18px}
+.seat.on i{border-color:#ffd43b;box-shadow:0 0 18px #ffd43b}
+.fan{height:22px;display:flex;justify-content:center}
+.fan u{width:13px;height:20px;margin-left:-6px;border:1px solid #fff;border-radius:3px;background:#2b1b45}
+.card{flex:none;width:58px;height:88px;border:4px solid #fff;border-radius:10px;background:var(--c);color:#fff;font:900 27px system-ui;box-shadow:0 4px 10px #0008;padding:0;text-shadow:0 2px 0 #0006}
+.card small{display:block;font-size:12px}
+.mid{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}
+#pile .card{position:absolute;left:-10px;top:-44px}
+#deck{position:absolute;left:-78px;top:-44px;--c:#2b1b45;font-size:12px}
+#info{padding:4px;min-height:36px}
+#btns button{border:0;border-radius:20px;padding:11px 18px;margin:3px;font-weight:700;background:#ffd43b;color:#231507}
+#hand{display:flex;overflow-x:auto;padding:16px 14px 14px;min-height:96px}
+#hand .card{margin-right:-14px;filter:brightness(.55)}
+#hand .ok{filter:none;transform:translateY(-12px)}
+</style></head><body>
+<div id="table"><div id="felt"></div><div id="seats"></div><div class="mid"><button class="card" id="deck">взять</button><div id="pile"></div></div></div>
+<div id="info"></div><div id="btns"></div><div id="hand"></div>
+<script>
+const tg=Telegram.WebApp; tg.ready(); tg.expand(); tg.disableVerticalSwipes?.();
+const $=id=>document.getElementById(id);
+const COL=['#e8385f','#e8890c','#0b9b6d','#3b5bdb','#222'], SH=['●','▲','■','◆','✦'];
+let room=new URLSearchParams(location.search).get('room')||'', S, seen='', lastN=0, wild=null, busy=false;
+function el(parent,tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e}
+function card(parent,c,color=c.c){
+  const e=el(parent,'button',c.v,'card'); e.style.setProperty('--c',COL[color]); el(e,'small',SH[color]); return e;
+}
+const btn=(text,fn)=>el($('btns'),'button',text).onclick=fn;
+async function call(d,extra={}){
+  if(busy&&!d) return; busy=true;
+  try{
+    const r=await fetch('api',{method:'POST',body:JSON.stringify({init:tg.initData,room,do:d,...extra})});
+    if(!r.ok) throw 0;
+    const s=await r.json();
+    if(s.error){room='';seen='';menu(s.error)}else draw(s);
+  }catch(e){$('info').textContent='Нет связи. Откройте игру через кнопку бота.'}
+  busy=false;
+}
+function menu(t=''){for(const id of ['seats','pile','btns','hand'])$(id).replaceChildren();$('deck').hidden=true;$('info').textContent=t;btn('Накрыть стол',()=>call('create'))}
+function draw(s){
+  S=s; room=s.room;
+  const info=()=>$('info').textContent=s.phase==='lobby'?`Стол ${s.room}. Игроков: ${s.players.length}`:s.msg+(s.turn?` · ${s.turn===s.me?'ваш ход':'ходит '+s.players.find(p=>p.id===s.turn).name}, ${s.left} с`:'');
+  info();
+  const key=JSON.stringify({...s,left:0}); if(key===seen)return; seen=key;
+  for(const id of ['seats','pile','btns','hand'])$(id).replaceChildren();
+  const my=s.players.findIndex(p=>p.id===s.me), seats={};
+  s.players.forEach((p,i)=>{
+    const a=Math.PI/2+(i-my)/s.players.length*2*Math.PI, d=el($('seats'),'div','',`seat${p.id===s.turn?' on':''}`);
+    d.style.left=50+38*Math.cos(a)+'%'; d.style.top=50+40*Math.sin(a)+'%'; seats[p.id]=d;
+    el(d,'i',[...p.name][0]); el(d,'div',`${p.id===s.me?'Вы':p.name} · ${p.score}`);
+    if(p.id!==s.me){const f=el(d,'div','','fan');for(let k=0;k<Math.min(p.n,9);k++)el(f,'u').style.transform=`rotate(${(k-Math.min(p.n,9)/2)*7}deg)`;el(d,'div',p.n+' карт')}
+  });
+  s.top.forEach((c,i)=>{
+    const top=i===s.top.length-1, e=card($('pile'),c,top&&c.c===4&&s.color<4?s.color:c.c), turn=`rotate(${c.id*37%40-20}deg)`;
+    e.style.transform=turn;
+    if(top&&s.last?.kind==='play'&&s.last.n!==lastN&&seats[s.last.by]){
+      const f=seats[s.last.by].getBoundingClientRect(), t=e.getBoundingClientRect();
+      e.animate([{transform:`translate(${f.x-t.x}px,${f.y-t.y}px) rotate(200deg) scale(.5)`},{transform:turn}],{duration:550,easing:'ease-out'});
+      tg.HapticFeedback?.impactOccurred('medium');
+    }
+  });
+  lastN=s.last?.n;
+  $('deck').hidden=s.phase==='lobby';
+  s.hand.forEach(c=>{
+    const e=card($('hand'),c);
+    if(s.ok.includes(c.id)){e.classList.add('ok');e.onclick=()=>{if(c.c<4)call('play',{card:c.id});else{wild=c.id;seen='';draw(S)}}}
+  });
+  if(wild!==null&&!s.ok.includes(wild)) wild=null;
+  if(wild!==null||s.pick) ['Красный ●','Оранжевый ▲','Зелёный ■','Синий ◆'].forEach((n,k)=>{
+    btn(n,()=>{const id=wild;wild=null;id===null?call('color',{color:k}):call('play',{card:id,color:k})});
+    $('btns').lastChild.style.cssText=`background:${COL[k]};color:#fff`;
+  });
+  if(s.doubt){btn('Это блеф!',()=>call('doubt'));btn('Взять 4',()=>call('accept'))}
+  if(s.skip) btn('Пас',()=>call('pass'));
+  if(s.phase==='play'&&s.hand.length<=2) btn('Одна!',()=>call('uno'));
+  if(s.catch) btn('Поймать!',()=>call('catch'));
+  if(s.phase!=='play'){
+    if(s.phase==='lobby'){
+      btn('Позвать друзей',()=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(s.link)));
+      btn('Добавить бота',()=>call('bot'));
+    }
+    if(s.players.length>1) btn(s.phase==='over'?'Ещё раунд':'Раздать карты',()=>call('start'));
+  }
+}
+$('deck').onclick=()=>S?.draw&&call('draw');
+room?call():menu();
+setInterval(()=>room&&call(),1000);
+</script></body></html>
